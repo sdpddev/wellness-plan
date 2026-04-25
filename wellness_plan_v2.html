@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personalized Indian Wellness Plan v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #E8890C;
+    --deep-green: #1A3A2A;
+    --leaf: #2D6A4F;
+    --mint: #52B788;
+    --gold: #F4C430;
+    --cream: #FDF6E3;
+    --text: #1C1C1C;
+    --muted: #6B6B6B;
+    --red-soft: #C0392B;
+    --border: rgba(232,137,12,0.2);
+    --purple: #7B4BA8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); line-height: 1.6; }
+
+  nav {
+    background: var(--deep-green); position: sticky; top: 0; z-index: 100;
+    padding: 0 1rem; display: flex; gap: 0.15rem; overflow-x: auto; scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+  nav button {
+    background: none; border: none; color: rgba(255,255,255,0.65);
+    font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 500;
+    padding: 0.8rem 0.85rem; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.2s;
+  }
+  nav button:hover { color: var(--gold); }
+  nav button.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  header {
+    background: linear-gradient(135deg, var(--deep-green) 0%, #0F2318 100%);
+    color: white; padding: 2.5rem 2rem 2rem; text-align: center; position: relative; overflow: hidden;
+  }
+  header::before { content: '🌿'; position: absolute; top: -10px; left: 30px; font-size: 8rem; opacity: 0.04; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem,4vw,2.6rem); font-weight: 900; color: var(--gold); }
+  header p { color: rgba(255,255,255,0.65); margin-top: 0.4rem; font-size: 0.88rem; }
+  .header-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin-top: 1rem; }
+  .pill { background: rgba(244,196,48,0.15); border: 1px solid rgba(244,196,48,0.3); color: var(--gold); padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.72rem; font-weight: 500; }
+
+  section { display: none; padding: 1.8rem 1.4rem; max-width: 1100px; margin: 0 auto; }
+  section.active { display: block; }
+
+  .card { background: white; border-radius: 16px; padding: 1.4rem; margin-bottom: 1.4rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+  .card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--deep-green); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .section-heading { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 900; color: var(--deep-green); margin-bottom: 0.3rem; }
+  .section-sub { color: var(--muted); font-size: 0.87rem; margin-bottom: 1.6rem; }
+
+  .meal-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .meal-table th { background: var(--deep-green); color: white; padding: 0.65rem 0.9rem; text-align: left; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .meal-table td { padding: 0.7rem 0.9rem; border-bottom: 1px solid #F0EBE0; vertical-align: top; }
+  .meal-table tr:hover td { background: #FDF9F2; }
+  .meal-table tr:last-child td { border-bottom: none; }
+
+  .time-badge { display: inline-block; background: var(--saffron); color: white; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .veg-badge { display: inline-block; background: #1B5E20; color: white; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-left: 0.3rem; }
+  .heat-badge { display: inline-block; background: #1565C0; color: white; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; margin-left: 0.3rem; }
+  .meal-name { font-weight: 600; color: var(--deep-green); }
+  .meal-note { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; }
+  .parent-diff { background: #EEF7F2; border-left: 3px solid var(--mint); padding: 0.28rem 0.55rem; border-radius: 0 6px 6px 0; font-size: 0.75rem; color: var(--leaf); margin-top: 0.3rem; }
+  .qty-tag { background: #FFF8E1; color: #5D4037; border: 1px solid #FFE082; border-radius: 4px; padding: 0.08rem 0.4rem; font-size: 0.72rem; font-weight: 600; font-family: monospace; }
+
+  .day-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .day-tab { padding: 0.4rem 1rem; border-radius: 999px; border: 2px solid var(--leaf); background: none; color: var(--leaf); font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .day-tab.active, .day-tab:hover { background: var(--leaf); color: white; }
+  .day-content { display: none; }
+  .day-content.active { display: block; }
+
+  .supp-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .supp-table th { background: var(--leaf); color: white; padding: 0.55rem 0.85rem; text-align: left; font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .supp-table td { padding: 0.65rem 0.85rem; border-bottom: 1px solid #EEF0E8; vertical-align: top; }
+  .supp-table tr:last-child td { border-bottom: none; }
+  .supp-table tr:hover td { background: #F5FBF7; }
+
+  .badge { display: inline-block; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 700; }
+  .badge-keep { background: #D4EDDA; color: #155724; }
+  .badge-caution { background: #FFF3CD; color: #856404; }
+  .badge-avoid { background: #F8D7DA; color: #721C24; }
+  .badge-add { background: #D1ECF1; color: #0C5460; }
+  .badge-ayur { background: #E8D5F5; color: #4A235A; }
+  .badge-thu { background: #1B5E20; color: white; }
+
+  .supp-name { font-weight: 600; color: var(--deep-green); }
+  .supp-detail { font-size: 0.76rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .grocery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0.85rem; }
+  .grocery-cat { background: white; border-radius: 12px; padding: 1rem; border: 1px solid var(--border); }
+  .grocery-cat-title { font-weight: 700; color: var(--deep-green); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; }
+  .grocery-item { display: flex; justify-content: space-between; padding: 0.28rem 0; border-bottom: 1px dashed #EEE; font-size: 0.82rem; }
+  .grocery-item:last-child { border-bottom: none; }
+  .grocery-price { color: var(--saffron); font-weight: 600; font-size: 0.78rem; white-space: nowrap; margin-left: 0.5rem; }
+
+  .budget-total { background: var(--deep-green); color: white; border-radius: 12px; padding: 1.1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; margin-top: 1.2rem; }
+  .budget-total .label { font-size: 0.87rem; opacity: 0.8; }
+  .budget-total .amount { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 900; color: var(--gold); }
+
+  .recipe-card { background: white; border-radius: 12px; padding: 1.1rem; margin-bottom: 1rem; border: 1px solid var(--border); }
+  .recipe-title { font-weight: 700; color: var(--deep-green); font-size: 0.96rem; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .method-badge { background: var(--saffron); color: white; padding: 0.08rem 0.45rem; border-radius: 4px; font-size: 0.67rem; font-weight: 700; }
+  .recipe-steps { list-style: none; }
+  .recipe-steps li { display: flex; gap: 0.65rem; padding: 0.32rem 0; font-size: 0.82rem; border-bottom: 1px solid #F5F5F5; }
+  .recipe-steps li:last-child { border-bottom: none; }
+  .step-num { background: var(--deep-green); color: white; width: 19px; height: 19px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 700; flex-shrink: 0; margin-top: 0.18rem; }
+  .recipe-meta { display: flex; gap: 0.8rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+  .recipe-meta span { font-size: 0.76rem; color: var(--muted); }
+
+  .avoid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.7rem; }
+  .avoid-item { background: white; border-radius: 10px; padding: 0.85rem; border: 1px solid #F5C6CB; border-left: 4px solid var(--red-soft); }
+  .avoid-item.yellow { border-left-color: #E6A817; border-color: #FFE0B2; }
+  .avoid-food { font-weight: 700; color: var(--red-soft); font-size: 0.85rem; }
+  .avoid-food.yellow { color: #7B4F00; }
+  .avoid-reason { font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .seeds-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.9rem; }
+  .seed-card { background: white; border-radius: 12px; padding: 1rem; text-align: center; border: 1px solid var(--border); }
+  .seed-emoji { font-size: 1.8rem; margin-bottom: 0.3rem; }
+  .seed-name { font-weight: 700; color: var(--deep-green); font-size: 0.87rem; }
+  .seed-dose { color: var(--saffron); font-size: 0.75rem; font-weight: 600; margin: 0.18rem 0; }
+  .seed-benefit { font-size: 0.73rem; color: var(--muted); }
+
+  .ayur-card { background: white; border-radius: 12px; padding: 1.1rem; margin-bottom: 0.9rem; border: 1px solid rgba(150,100,200,0.2); border-left: 4px solid var(--purple); }
+  .ayur-name { font-weight: 700; color: #4A235A; font-size: 0.93rem; }
+  .ayur-meta { display: flex; gap: 0.6rem; margin: 0.35rem 0; flex-wrap: wrap; }
+  .ayur-tag { background: #F0E6FF; color: #4A235A; padding: 0.08rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; }
+  .ayur-tag.timing { background: #E8F5E9; color: #1B5E20; }
+  .ayur-tag.dose { background: #FFF8E1; color: #6D4C00; }
+  .ayur-tag.caution { background: #FFEBEE; color: #B71C1C; }
+  .ayur-body { font-size: 0.81rem; color: var(--muted); margin-top: 0.35rem; }
+
+  .info-box { background: #EEF7F2; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1rem; border-left: 4px solid var(--mint); font-size: 0.82rem; color: var(--leaf); }
+  .warn-box { background: #FFF8E1; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1rem; border-left: 4px solid #E6A817; font-size: 0.82rem; color: #6D4C00; }
+  .heat-box { background: #E3F2FD; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1rem; border-left: 4px solid #1565C0; font-size: 0.82rem; color: #0D47A1; }
+  .divider { height: 1px; background: var(--border); margin: 1.2rem 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* BLINKIT SECTION */
+  .blinkit-header { background: linear-gradient(135deg, #F7C900 0%, #E8A900 100%); border-radius: 14px; padding: 1.2rem 1.5rem; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 1rem; }
+  .blinkit-logo { font-size: 2rem; }
+  .blinkit-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 900; color: #1A1A1A; }
+  .blinkit-sub { font-size: 0.8rem; color: #3A3A1A; margin-top: 0.1rem; }
+  .blinkit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 0.9rem; }
+  .blinkit-cat { background: white; border-radius: 12px; border: 1px solid #F0D800; overflow: hidden; }
+  .blinkit-cat-header { background: #FFFDE7; padding: 0.6rem 1rem; font-weight: 700; font-size: 0.8rem; color: #5D4037; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #FFF176; }
+  .blinkit-item { display: flex; justify-content: space-between; align-items: center; padding: 0.35rem 1rem; border-bottom: 1px dashed #FFF9C4; font-size: 0.82rem; }
+  .blinkit-item:last-child { border-bottom: none; }
+  .blinkit-qty { background: #FFF9C4; color: #5D4037; padding: 0.08rem 0.45rem; border-radius: 4px; font-size: 0.72rem; font-weight: 600; font-family: monospace; white-space: nowrap; }
+  .blinkit-note { font-size: 0.7rem; color: var(--muted); }
+  .blinkit-total { background: #1A1A1A; color: white; border-radius: 12px; padding: 1rem 1.4rem; margin-top: 1.2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .blinkit-total .bl-amt { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 900; color: #F7C900; }
+  .blinkit-link { display: inline-block; background: #F7C900; color: #1A1A1A; font-weight: 700; font-size: 0.82rem; padding: 0.5rem 1.2rem; border-radius: 999px; text-decoration: none; margin-top: 0.5rem; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; }
+  .blinkit-link:hover { background: #E8B800; }
+
+  /* PORTION TABLE */
+  .portion-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .portion-table th { background: #2D4A3E; color: white; padding: 0.6rem 0.8rem; text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .portion-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid #EEE; vertical-align: middle; }
+  .portion-table tr:hover td { background: #F9FBF9; }
+  .portion-table tr:last-child td { border-bottom: none; }
+  .meas { font-weight: 700; color: var(--saffron); font-size: 0.85rem; }
+
+  .thu-banner { background: linear-gradient(90deg, #1B5E20, #2E7D32); color: white; border-radius: 10px; padding: 0.75rem 1.1rem; margin-bottom: 0.8rem; font-size: 0.83rem; display: flex; align-items: center; gap: 0.6rem; }
+
+  @media(max-width:600px) {
+    section { padding: 1rem 0.8rem; }
+    .meal-table { font-size: 0.75rem; }
+    .meal-table td, .meal-table th { padding: 0.5rem 0.55rem; }
+    .two-col { grid-template-columns: 1fr; }
+    header h1 { font-size: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Personalized Indian Wellness Plan v2</h1>
+  <p>3 People · Kolkata · Dairy-Free · No NonVeg/Onion/Egg before Lunch · Thursday Pure Veg</p>
+  <div class="header-pills">
+    <span class="pill">Updated v2</span>
+    <span class="pill">Kolkata Heat-Adapted</span>
+    <span class="pill">No Bread → Sooji/Poha</span>
+    <span class="pill">One-Pot Chicken Dinners</span>
+    <span class="pill">Measured Portions</span>
+    <span class="pill">Blinkit Shopping List</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="showSection('meal',this)">🍽️ Meal Schedule</button>
+  <button onclick="showSection('rotation',this)">📅 Weekly Rotation</button>
+  <button onclick="showSection('portions',this)">⚖️ Portions Guide</button>
+  <button onclick="showSection('cooking',this)">👨‍🍳 Cooking Guide</button>
+  <button onclick="showSection('supplements',this)">💊 Supplements</button>
+  <button onclick="showSection('ayurveda',this)">🌿 Ayurveda</button>
+  <button onclick="showSection('grocery',this)">🛒 Weekly Grocery</button>
+  <button onclick="showSection('blinkit',this)">🟡 Blinkit List</button>
+  <button onclick="showSection('avoid',this)">🚫 Avoid</button>
+  <button onclick="showSection('seeds',this)">🌱 Seeds</button>
+</nav>
+
+<!-- ===== MEAL SCHEDULE ===== -->
+<section id="meal" class="active">
+  <div class="section-heading">Daily Meal Schedule</div>
+  <div class="section-sub">Exact timings · No nonveg/onion/egg before lunch · Thursday = pure veg, no onion · Kolkata heat-adapted</div>
+
+  <div class="heat-box">
+    ☀️ <strong>Kolkata heat adaptations applied throughout:</strong> Larger water/coconut water windows, cooling foods (cucumber, coconut, poha) in morning, lighter summer-friendly meals, early dinner. Avoid hot heavy meals in peak afternoon heat (12–3 PM).
+  </div>
+  <div class="info-box">
+    🥗 <strong>Before-lunch rule:</strong> All breakfast and mid-morning items are strictly vegetarian, no onion, no egg — suitable for the whole family including religious preferences.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🕔 Master Daily Timing Chart</div>
+    <table class="meal-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Meal</th>
+          <th>You (32M) — Mon/Tue/Wed/Fri/Sat</th>
+          <th>Thursday (Pure Veg, No Onion)</th>
+          <th>Parents' Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="time-badge">6:00 AM</span></td>
+          <td><div class="meal-name">🌅 Early Morning</div></td>
+          <td>
+            Warm water <span class="qty-tag">1 glass (250ml)</span> + soaked flaxseeds <span class="qty-tag">1 tsp</span> + turmeric <span class="qty-tag">¼ tsp</span>
+            <div class="meal-note">Empty stomach. Gut motility + liver kick. Do not skip.</div>
+          </td>
+          <td>Same <span class="veg-badge">✓ VEG</span></td>
+          <td><div class="parent-diff">Same + 2 soaked almonds (soaked overnight, peel off skin).</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">7:30–8:00 AM</span></td>
+          <td><div class="meal-name">🍳 Breakfast</div><div class="meal-note">Veg · No onion · No egg</div></td>
+          <td>
+            <strong>Rotate every 2–3 days:</strong><br>
+            Option A: Sooji Upma <span class="qty-tag">¾ cup dry sooji</span> with peas, carrot, cumin<br>
+            Option B: Poha <span class="qty-tag">1 cup dry poha</span> with mustard seeds, curry leaves, lemon<br>
+            Option C: Oats porridge <span class="qty-tag">½ cup oats</span> in water with banana + pumpkin seeds
+            <div class="meal-note">No milk, no egg, no onion. Simple, light, summer-friendly.</div>
+          </td>
+          <td>Same options — all naturally pure veg no-onion <span class="veg-badge">✓ VEG</span></td>
+          <td><div class="parent-diff">Same breakfast + 1 tsp ghee stirred in (bone/joint health). Slightly larger portion.</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">10:30 AM</span></td>
+          <td><div class="meal-name">☕ Mid-Morning</div></td>
+          <td>
+            Coconut water <span class="qty-tag">1 glass</span> + roasted chana <span class="qty-tag">small handful (30g)</span><br>
+            OR banana <span class="qty-tag">1 medium</span>
+            <div class="meal-note heat-badge">💧 Kolkata heat: coconut water is non-negotiable in summer.</div>
+          </td>
+          <td>Same <span class="veg-badge">✓ VEG</span></td>
+          <td><div class="parent-diff">Coconut water + small fruit. Avoid heavy snack before lunch.</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">1:00–1:30 PM</span></td>
+          <td><div class="meal-name">🍛 Lunch (Main Meal)</div></td>
+          <td>
+            Rice <span class="qty-tag">¾ cup dry (= ~1.5 cups cooked)</span><br>
+            Dal <span class="qty-tag">½ cup dry dal</span><br>
+            Chicken curry <span class="qty-tag">150–200g cooked</span> OR Fish <span class="qty-tag">1 medium piece (100–120g)</span><br>
+            Steamed vegetable <span class="qty-tag">½ cup cooked</span>
+          </td>
+          <td>
+            Rice + Dal + Paneer curry <span class="qty-tag">100g paneer</span> (since dairy-free constraint is yours, paneer is fine for parents; your portion: extra dal) OR Steamed vegetable with extra dal <span class="veg-badge">✓ VEG NO ONION</span>
+            <div class="meal-note">Thursday: Use garlic, ginger, tomato, cumin — no onion.</div>
+          </td>
+          <td><div class="parent-diff">Same lunch + 1 tsp ghee on rice. Softer dal consistency. Parents can have larger rice.</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">4:00–4:30 PM</span></td>
+          <td><div class="meal-name">🫖 Evening Snack</div></td>
+          <td>
+            Air-fried makhana <span class="qty-tag">1 cup (25–30g)</span><br>
+            + Tulsi-ginger herbal tea <span class="qty-tag">1 cup</span> (no milk)
+            <div class="meal-note">Cooling time of day — avoid heavy food. Makhana is excellent.</div>
+          </td>
+          <td>Same <span class="veg-badge">✓ VEG</span></td>
+          <td><div class="parent-diff">Same + 1 whole wheat Marie biscuit if needed. Tea with a pinch of cardamom.</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">7:30–8:00 PM</span></td>
+          <td><div class="meal-name">🌙 Dinner</div></td>
+          <td>
+            <strong>One-pot Chicken + Vegetable Rice</strong> (replaces daily khichdi — see rotation)<br>
+            Rice <span class="qty-tag">½ cup dry</span> + Chicken <span class="qty-tag">120–150g</span> + Mixed veg <span class="qty-tag">½ cup</span><br>
+            <strong>OR</strong> on lighter days: Moong dal khichdi <span class="qty-tag">½ cup rice + ½ cup dal</span>
+            <div class="meal-note">Finish by 8 PM. Light, satisfying, easy one-pot.</div>
+          </td>
+          <td>
+            One-pot Dal + Vegetable Rice or Khichdi <span class="veg-badge">✓ VEG NO ONION</span>
+            <div class="meal-note">Use tomato + cumin + ginger as flavour base instead of onion.</div>
+          </td>
+          <td><div class="parent-diff">Khichdi is ideal for parents on most nights — very easily digestible. Add frozen peas for nutrition.</div></td>
+        </tr>
+        <tr>
+          <td><span class="time-badge">9:30–10:00 PM</span></td>
+          <td><div class="meal-name">🌙 Pre-Bed (Optional)</div></td>
+          <td>Warm water <span class="qty-tag">1 glass</span> with ½ tsp honey + 4–5 drops ginger juice</td>
+          <td>Same</td>
+          <td><div class="parent-diff">Warm water + pinch nutmeg for sleep. Plain is also fine.</div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== WEEKLY ROTATION ===== -->
+<section id="rotation">
+  <div class="section-heading">Weekly Meal Rotation</div>
+  <div class="section-sub">Sets A/B/C repeating · Thursday always pure veg, no onion · Sooji & Poha replace bread</div>
+
+  <div class="thu-banner">🟢 <strong>Thursday Rule:</strong> Every Thursday is Pure Veg + No Onion. All Thursday meals marked below. Garlic, ginger, tomato, cumin, green chilli (optional) allowed as flavour base.</div>
+
+  <div class="card">
+    <div class="card-title">📆 Full Week at a Glance</div>
+    <table class="meal-table">
+      <thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th><th>Set</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Monday</strong></td>
+          <td>Sooji Upma</td>
+          <td>Chicken Curry + Rice + Dal</td>
+          <td>One-Pot Chicken Veg Rice</td>
+          <td><span class="badge badge-keep">Set A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Tuesday</strong></td>
+          <td>Poha</td>
+          <td>Chicken Curry (leftover) + Rice + Dal</td>
+          <td>Egg Curry + Rice <em>(eggs only after lunch)</em></td>
+          <td><span class="badge badge-keep">Set A</span></td>
+        </tr>
+        <tr>
+          <td><strong>Wednesday</strong></td>
+          <td>Oats Porridge (water)</td>
+          <td>Steamed Fish + Rice + Masoor Dal</td>
+          <td>One-Pot Chicken Veg Rice</td>
+          <td><span class="badge badge-add">Set B</span></td>
+        </tr>
+        <tr style="background:#F1FBF3;">
+          <td><strong>Thursday 🟢</strong></td>
+          <td>Sooji Upma (no onion) <span class="veg-badge">VEG</span></td>
+          <td>Paneer/Tofu Tomato Gravy + Rice + Dal <span class="veg-badge">VEG</span></td>
+          <td>One-Pot Dal Veg Rice (no onion) <span class="veg-badge">VEG</span></td>
+          <td><span class="badge badge-thu">Thursday</span></td>
+        </tr>
+        <tr>
+          <td><strong>Friday</strong></td>
+          <td>Poha</td>
+          <td>Air-Fried Chicken + Rice + Dal</td>
+          <td>One-Pot Chicken Veg Rice</td>
+          <td><span class="badge badge-ayur">Set C</span></td>
+        </tr>
+        <tr>
+          <td><strong>Saturday</strong></td>
+          <td>Oats Porridge</td>
+          <td>Steamed Fish + Rice + Dal</td>
+          <td>Egg Curry + Rice</td>
+          <td><span class="badge badge-ayur">Set C</span></td>
+        </tr>
+        <tr>
+          <td><strong>Sunday</strong></td>
+          <td>Sooji Upma</td>
+          <td>Chicken Curry + Rice + Dal</td>
+          <td>Khichdi (lighter, rest day)</td>
+          <td><span class="badge badge-caution">Flex</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="day-tabs">
+    <button class="day-tab active" onclick="showDay('setA',this)">Set A — Chicken</button>
+    <button class="day-tab" onclick="showDay('setB',this)">Set B — Fish</button>
+    <button class="day-tab" onclick="showDay('setC',this)">Set C — Air Fry</button>
+    <button class="day-tab" onclick="showDay('setThu',this)">Thursday — Pure Veg</button>
+  </div>
+
+  <div id="setA" class="day-content active">
+    <div class="card">
+      <div class="card-title">🅰️ Set A — Chicken Curry Days</div>
+      <table class="meal-table">
+        <thead><tr><th>Meal</th><th>Dish</th><th>Measured Quantity (for 3 people)</th><th>Mode</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Breakfast</strong></td>
+            <td><div class="meal-name">Sooji Upma</div></td>
+            <td>Sooji <span class="qty-tag">¾ cup dry</span>, Ghee <span class="qty-tag">1 tbsp</span>, Mustard seeds <span class="qty-tag">½ tsp</span>, Peas <span class="qty-tag">2 tbsp</span>, Carrot (chopped) <span class="qty-tag">3 tbsp</span>, Water <span class="qty-tag">1.5 cups</span>, Salt <span class="qty-tag">¾ tsp</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lunch</strong></td>
+            <td><div class="meal-name">Chicken Curry + Dal + Rice</div></td>
+            <td>Chicken <span class="qty-tag">500g</span>, Tomato <span class="qty-tag">2 medium</span>, Ginger-garlic paste <span class="qty-tag">2 tsp</span>, Cumin <span class="qty-tag">1 tsp</span>, Turmeric <span class="qty-tag">½ tsp</span>, Coriander powder <span class="qty-tag">1 tsp</span>, Oil <span class="qty-tag">2 tbsp</span> · Dal <span class="qty-tag">½ cup dry</span> · Rice <span class="qty-tag">1.5 cups dry</span></td>
+            <td><span class="method-badge">PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Snack</strong></td>
+            <td><div class="meal-name">Air-Fried Makhana</div></td>
+            <td>Makhana <span class="qty-tag">1 cup (25g)</span>, Oil spray <span class="qty-tag">½ tsp</span>, Salt <span class="qty-tag">pinch</span>, Pepper <span class="qty-tag">pinch</span></td>
+            <td><span class="method-badge">AIR FRYER</span> 180°C 6 min</td>
+          </tr>
+          <tr>
+            <td><strong>Dinner</strong></td>
+            <td><div class="meal-name">One-Pot Chicken Veg Rice</div></td>
+            <td>Rice <span class="qty-tag">1 cup dry</span>, Chicken <span class="qty-tag">200g</span>, Frozen veg <span class="qty-tag">½ cup</span>, Tomato <span class="qty-tag">1 medium</span>, Ginger-garlic paste <span class="qty-tag">1 tsp</span>, Cumin <span class="qty-tag">½ tsp</span>, Turmeric <span class="qty-tag">¼ tsp</span>, Ghee <span class="qty-tag">1 tbsp</span>, Water <span class="qty-tag">2 cups</span></td>
+            <td><span class="method-badge">FRYING PAN</span> with lid</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="setB" class="day-content">
+    <div class="card">
+      <div class="card-title">🅱️ Set B — Fish Days</div>
+      <table class="meal-table">
+        <thead><tr><th>Meal</th><th>Dish</th><th>Measured Quantity (for 3 people)</th><th>Mode</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Breakfast</strong></td>
+            <td><div class="meal-name">Poha</div></td>
+            <td>Poha <span class="qty-tag">1 cup dry (flattened rice)</span>, Mustard seeds <span class="qty-tag">½ tsp</span>, Curry leaves <span class="qty-tag">6–8 leaves</span>, Green chilli <span class="qty-tag">1 small (optional)</span>, Lemon juice <span class="qty-tag">½ tsp</span>, Oil <span class="qty-tag">1 tsp</span>, Salt <span class="qty-tag">¾ tsp</span>, Sugar <span class="qty-tag">½ tsp (for balance)</span>, Peanuts <span class="qty-tag">2 tbsp roasted</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lunch</strong></td>
+            <td><div class="meal-name">Steamed Fish + Masoor Dal + Rice</div></td>
+            <td>Fish (Rohu/Bangda) <span class="qty-tag">250–300g</span>, Turmeric <span class="qty-tag">½ tsp rub</span>, Lemon <span class="qty-tag">½ squeeze</span>, Pepper <span class="qty-tag">¼ tsp</span> · Dal <span class="qty-tag">½ cup dry</span> · Rice <span class="qty-tag">1.5 cups dry</span></td>
+            <td><span class="method-badge">STEAMER</span> + <span class="method-badge">PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Dinner</strong></td>
+            <td><div class="meal-name">Egg Curry + Rice</div></td>
+            <td>Eggs <span class="qty-tag">4 eggs (boil first)</span>, Tomato <span class="qty-tag">2 medium</span>, Ginger-garlic paste <span class="qty-tag">1 tsp</span>, Turmeric <span class="qty-tag">¼ tsp</span>, Cumin <span class="qty-tag">½ tsp</span>, Oil <span class="qty-tag">1.5 tbsp</span>, Rice <span class="qty-tag">1 cup dry</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="setC" class="day-content">
+    <div class="card">
+      <div class="card-title">🅲 Set C — Air Fry Days</div>
+      <table class="meal-table">
+        <thead><tr><th>Meal</th><th>Dish</th><th>Measured Quantity (for 3 people)</th><th>Mode</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Breakfast</strong></td>
+            <td><div class="meal-name">Oats Porridge (no milk)</div></td>
+            <td>Rolled oats <span class="qty-tag">½ cup per person = 1.5 cups total</span>, Water <span class="qty-tag">3 cups</span>, Banana <span class="qty-tag">1 ripe</span>, Honey <span class="qty-tag">1 tsp</span>, Cinnamon <span class="qty-tag">pinch</span>, Pumpkin seeds <span class="qty-tag">1 tbsp topping</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lunch</strong></td>
+            <td><div class="meal-name">Air-Fried Chicken Breast + Dal + Rice</div></td>
+            <td>Chicken breast <span class="qty-tag">400g</span>, Ginger-garlic paste <span class="qty-tag">1 tsp</span>, Turmeric <span class="qty-tag">½ tsp</span>, Pepper <span class="qty-tag">½ tsp</span>, Lemon <span class="qty-tag">½</span>, Olive oil <span class="qty-tag">1 tbsp</span>, Salt <span class="qty-tag">¾ tsp</span> · Dal <span class="qty-tag">½ cup dry</span> · Rice <span class="qty-tag">1.5 cups dry</span></td>
+            <td><span class="method-badge">AIR FRYER</span> 200°C 20 min</td>
+          </tr>
+          <tr>
+            <td><strong>Dinner</strong></td>
+            <td><div class="meal-name">One-Pot Chicken Veg Rice</div></td>
+            <td>Same as Set A dinner — see above</td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="setThu" class="day-content">
+    <div class="card">
+      <div class="card-title">🟢 Thursday — Pure Veg · No Onion · No Egg</div>
+      <div class="thu-banner">🙏 All Thursday meals: no meat, no fish, no egg, no onion. Garlic, ginger, tomato, cumin, turmeric, green chilli are all fine.</div>
+      <table class="meal-table">
+        <thead><tr><th>Meal</th><th>Dish</th><th>Measured Quantity (3 people)</th><th>Mode</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Breakfast</strong></td>
+            <td><div class="meal-name">Sooji Upma (No Onion)</div></td>
+            <td>Sooji <span class="qty-tag">¾ cup</span>, Ghee <span class="qty-tag">1 tbsp</span>, Mustard seeds <span class="qty-tag">½ tsp</span>, Curry leaves <span class="qty-tag">6 leaves</span>, Peas <span class="qty-tag">2 tbsp</span>, Carrot <span class="qty-tag">3 tbsp chopped</span>, Water <span class="qty-tag">1.5 cups</span>, Salt <span class="qty-tag">¾ tsp</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Lunch</strong></td>
+            <td><div class="meal-name">Paneer/Tofu Tomato Gravy + Dal + Rice</div></td>
+            <td>Paneer (parents) / Tofu (you — dairy free) <span class="qty-tag">150g per type</span>, Tomato <span class="qty-tag">3 medium</span>, Ginger-garlic paste <span class="qty-tag">1.5 tsp</span>, Cumin <span class="qty-tag">1 tsp</span>, Turmeric <span class="qty-tag">½ tsp</span>, Coriander powder <span class="qty-tag">1 tsp</span>, Oil <span class="qty-tag">1.5 tbsp</span> · Dal <span class="qty-tag">½ cup dry</span> · Rice <span class="qty-tag">1.5 cups dry</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+          <tr>
+            <td><strong>Snack</strong></td>
+            <td><div class="meal-name">Steamed Sweet Potato</div></td>
+            <td>Sweet potato <span class="qty-tag">1 medium each = 3 total</span>, Rock salt <span class="qty-tag">pinch</span></td>
+            <td><span class="method-badge">STEAMER</span> 20 min</td>
+          </tr>
+          <tr>
+            <td><strong>Dinner</strong></td>
+            <td><div class="meal-name">One-Pot Dal Veg Rice (No Onion)</div></td>
+            <td>Rice <span class="qty-tag">1 cup dry</span>, Moong dal <span class="qty-tag">½ cup dry</span>, Frozen mixed veg <span class="qty-tag">½ cup</span>, Tomato <span class="qty-tag">1 medium</span>, Ginger paste <span class="qty-tag">1 tsp</span>, Cumin <span class="qty-tag">½ tsp</span>, Turmeric <span class="qty-tag">¼ tsp</span>, Ghee <span class="qty-tag">1 tbsp</span>, Water <span class="qty-tag">3 cups</span></td>
+            <td><span class="method-badge">FRYING PAN</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PORTIONS GUIDE ===== -->
+<section id="portions">
+  <div class="section-heading">Measured Portions Guide</div>
+  <div class="section-sub">Using common home tools — cups, tablespoons, teaspoons, pinch · All quantities for ONE person unless stated</div>
+
+  <div class="info-box">
+    🥣 <strong>Your reference tools:</strong> 1 standard cup = 240ml · 1 tbsp = 15ml · 1 tsp = 5ml · 1 glass = 250–300ml · A "pinch" = what you pick between 3 fingers (~¼ tsp). If you have a small food scale, 1 cup dry rice ≈ 185g.
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍚 Grains & Carbs — Per Person (You, 32M)</div>
+    <table class="portion-table">
+      <thead><tr><th>Item</th><th>Dry Measure</th><th>Cooked Volume</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>White/Brown Rice</td><td class="meas">½ cup dry</td><td>~1 cup cooked</td><td>Use less for weight management. 3 people = 1.5 cups dry rice</td></tr>
+        <tr><td>Sooji (Semolina)</td><td class="meas">¼ cup dry per person</td><td>~¾ cup upma</td><td>3 people = ¾ cup dry sooji total</td></tr>
+        <tr><td>Poha (Flattened Rice)</td><td class="meas">⅓ cup dry per person</td><td>~1 cup cooked</td><td>3 people = 1 cup dry poha total. Rinse well before using.</td></tr>
+        <tr><td>Rolled Oats</td><td class="meas">½ cup per person</td><td>~1 cup porridge</td><td>Use 1 cup water per ½ cup oats for thick porridge</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🫘 Dals & Pulses — Per Cooking Batch (for 3)</div>
+    <table class="portion-table">
+      <thead><tr><th>Dal</th><th>Dry Measure (3 people)</th><th>Water for Cooking</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Yellow Moong Dal</td><td class="meas">½ cup dry</td><td>1.5 cups water</td><td>Best for IBS. Cooks in 15–20 min in covered pan. No soaking needed.</td></tr>
+        <tr><td>Masoor Dal (Red)</td><td class="meas">½ cup dry</td><td>1.5 cups water</td><td>Cooks fast — 12–15 min. Good with fish days.</td></tr>
+        <tr><td>Khichdi (rice + dal together)</td><td class="meas">½ cup rice + ½ cup moong dal</td><td>3 cups water</td><td>For 3 people. This is a lighter dinner portion.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🍗 Proteins — Per Person (You, 32M)</div>
+    <table class="portion-table">
+      <thead><tr><th>Protein</th><th>Your Portion</th><th>3-Person Cook</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Chicken (curry/one-pot)</td><td class="meas">150–180g</td><td>450–500g total</td><td>Use a mug or bowl to eyeball: 1 medium bowl of cooked curry chicken ≈ 150g</td></tr>
+        <tr><td>Chicken Breast (air fry)</td><td class="meas">130–150g</td><td>400g total</td><td>1 medium chicken breast ≈ 130–150g typically</td></tr>
+        <tr><td>Fish (fillet/piece)</td><td class="meas">1 medium piece (100–120g)</td><td>3 pieces total</td><td>Rohu slice ≈ 100g each. Steamed is best.</td></tr>
+        <tr><td>Eggs</td><td class="meas">2 eggs (breakfast or dinner)</td><td>6–8 eggs total for family</td><td>Only at lunch or later (not morning). Boil 6, share.</td></tr>
+        <tr><td>Paneer (Thurs, parents)</td><td class="meas">50g per parent</td><td>100g for parents only</td><td>You take extra dal or tofu instead (dairy-free)</td></tr>
+        <tr><td>Tofu (Thurs, you)</td><td class="meas">80–100g</td><td>100g block</td><td>Firm tofu, cut into cubes, add with tomato gravy same as paneer.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🥦 Vegetables — Per Cooking Batch</div>
+    <table class="portion-table">
+      <thead><tr><th>Vegetable</th><th>Quantity (3 people)</th><th>Form</th></tr></thead>
+      <tbody>
+        <tr><td>Tomatoes (for curry base)</td><td class="meas">2 medium tomatoes</td><td>Chopped. 1 medium tomato ≈ ½ cup chopped.</td></tr>
+        <tr><td>Frozen Mixed Veg (peas, carrot, beans)</td><td class="meas">½ cup frozen</td><td>Add directly to one-pot rice — no chopping needed.</td></tr>
+        <tr><td>Broccoli / Cauliflower (steamed side)</td><td class="meas">1 cup chopped (raw)</td><td>Steamer 10–12 min. Serves 3 as a side.</td></tr>
+        <tr><td>Spinach / Palak</td><td class="meas">1 large handful per person</td><td>Add to dal while boiling last 2 min.</td></tr>
+        <tr><td>Sweet Potato (snack)</td><td class="meas">1 medium per person</td><td>Steam whole, peel after. ≈ 150g each.</td></tr>
+        <tr><td>Carrot / Beans (upma/one-pot)</td><td class="meas">3 tbsp per batch (3 ppl)</td><td>Chopped small. Frozen carrot-peas mix is fine.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🫒 Oils & Fats — Daily Limits</div>
+    <table class="portion-table">
+      <thead><tr><th>Fat</th><th>Your Daily Total</th><th>When to Use</th><th>Fatty Liver Note</th></tr></thead>
+      <tbody>
+        <tr><td>Ghee</td><td class="meas">1–1.5 tsp/day total</td><td>In khichdi/upma or on rice at lunch</td><td>✅ Ghee in moderation is fine for fatty liver — it's saturated fat, not trans fat. Do NOT go above 2 tsp.</td></tr>
+        <tr><td>Olive Oil / Rice Bran Oil</td><td class="meas">1–2 tsp per meal (cooking)</td><td>For tempering poha, chicken curry base</td><td>✅ Best oils for fatty liver. Prefer extra virgin olive oil for low-heat, rice bran for high-heat.</td></tr>
+        <tr><td>Oil Total (daily)</td><td class="meas">Max 3–4 tsp/day</td><td>Spread across meals</td><td>Air fryer uses 80% less oil — great for you.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🧂 Spices — Per Batch (3 people)</div>
+    <table class="portion-table">
+      <thead><tr><th>Spice</th><th>Per Batch</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Turmeric</td><td class="meas">½ tsp</td><td>Every dish. Don't skip — liver + immunity gold.</td></tr>
+        <tr><td>Cumin Seeds</td><td class="meas">½–1 tsp</td><td>For tempering. Wait for it to splutter in oil.</td></tr>
+        <tr><td>Coriander Powder</td><td class="meas">1 tsp</td><td>For curries. Mild, IBS-safe.</td></tr>
+        <tr><td>Black Pepper</td><td class="meas">¼–½ tsp</td><td>Use instead of chilli powder for heat.</td></tr>
+        <tr><td>Salt</td><td class="meas">¾–1 tsp per batch</td><td>Keep it moderate — kidney + liver health.</td></tr>
+        <tr><td>Ginger-Garlic Paste</td><td class="meas">1–2 tsp per curry</td><td>Jar paste is perfectly fine. 1 tsp = 1 clove garlic equivalent.</td></tr>
+        <tr><td>Mustard Seeds (tadka)</td><td class="meas">½ tsp</td><td>For poha/upma tempering. Let it pop first.</td></tr>
+        <tr><td>Asafoetida / Hing</td><td class="meas">1 tiny pinch</td><td>In dal/khichdi — reduces gas/bloating massively for IBS.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== COOKING GUIDE ===== -->
+<section id="cooking">
+  <div class="section-heading">Cooking Instructions</div>
+  <div class="section-sub">Foolproof steps with exact quantities · Philips OneChef · 60 min max · No roti, no chilla</div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🌾 Sooji Upma (No Onion) <span class="method-badge">FRYING PAN</span> <span class="veg-badge">VEG</span></div>
+    <div class="recipe-meta"><span>⏱ 15 min</span><span>🍽️ 3 people</span><span>✅ Works Thursday</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Dry roast sooji <span class="qty-tag">¾ cup</span> in pan on medium — stir continuously for 3–4 min until lightly golden and nutty smell comes. Set aside.</div></li>
+      <li><div class="step-num">2</div><div>In same pan, heat ghee <span class="qty-tag">1 tbsp</span>. Add mustard seeds <span class="qty-tag">½ tsp</span> — wait for them to pop. Add curry leaves <span class="qty-tag">6–8</span>.</div></li>
+      <li><div class="step-num">3</div><div>Add chopped carrot <span class="qty-tag">3 tbsp</span> + peas <span class="qty-tag">2 tbsp</span>. Stir 1 min. Add green chilli <span class="qty-tag">1 small</span> (optional).</div></li>
+      <li><div class="step-num">4</div><div>Add water <span class="qty-tag">1.5 cups</span> + salt <span class="qty-tag">¾ tsp</span>. Bring to boil.</div></li>
+      <li><div class="step-num">5</div><div>Slowly pour in roasted sooji while stirring continuously. Stir fast — no lumps.</div></li>
+      <li><div class="step-num">6</div><div>Reduce heat to low. Cover for 2 min. Open, fluff with fork. Squeeze ½ lemon. Done.</div></li>
+    </ul>
+    <div style="margin-top:0.6rem;font-size:0.78rem;color:var(--muted);">✅ Sooji is easy on the gut, low GI compared to bread, and filling. Much lighter than bread especially in Kolkata heat.</div>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🍚 Poha (No Onion) <span class="method-badge">FRYING PAN</span> <span class="veg-badge">VEG</span></div>
+    <div class="recipe-meta"><span>⏱ 10 min</span><span>🍽️ 3 people</span><span>✅ Works Thursday · ☀️ Excellent for Kolkata summer</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Rinse poha <span class="qty-tag">1 cup dry</span> in a strainer under tap water for 20 sec. Shake off excess. Set aside — it softens on its own in 2–3 min.</div></li>
+      <li><div class="step-num">2</div><div>Heat oil <span class="qty-tag">1 tsp</span> in pan. Add mustard seeds <span class="qty-tag">½ tsp</span> — let pop. Add curry leaves <span class="qty-tag">8</span> + green chilli <span class="qty-tag">1 small</span>.</div></li>
+      <li><div class="step-num">3</div><div>Add roasted peanuts <span class="qty-tag">2 tbsp</span> — stir 30 sec. Add turmeric <span class="qty-tag">¼ tsp</span> + salt <span class="qty-tag">¾ tsp</span> + sugar <span class="qty-tag">½ tsp</span>.</div></li>
+      <li><div class="step-num">4</div><div>Add softened poha. Gently fold everything together — don't mash. Cook on low 2 min.</div></li>
+      <li><div class="step-num">5</div><div>Turn off heat. Squeeze lemon <span class="qty-tag">½ tsp juice</span>. Top with coriander leaves. Serve immediately.</div></li>
+    </ul>
+    <div style="margin-top:0.6rem;font-size:0.78rem;color:var(--muted);">✅ Poha is extremely light, easy to digest, and cooling — perfect for Kolkata mornings. The lemon + turmeric combo is anti-inflammatory.</div>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🍗 One-Pot Chicken Veg Rice <span class="method-badge">FRYING PAN</span></div>
+    <div class="recipe-meta"><span>⏱ 30 min</span><span>🍽️ 3 people</span><span>⭐ Your main dinner rotation</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Heat ghee <span class="qty-tag">1 tbsp</span> in pan on medium. Add cumin <span class="qty-tag">½ tsp</span> — 30 sec. Add ginger-garlic paste <span class="qty-tag">1 tsp</span> + tomato <span class="qty-tag">1 chopped</span>. Cook 3 min.</div></li>
+      <li><div class="step-num">2</div><div>Add chicken pieces <span class="qty-tag">200g</span> (small-cut). Add turmeric <span class="qty-tag">¼ tsp</span> + pepper <span class="qty-tag">¼ tsp</span> + salt <span class="qty-tag">½ tsp</span>. Stir 3 min on medium-high.</div></li>
+      <li><div class="step-num">3</div><div>Add rinsed rice <span class="qty-tag">1 cup dry</span> + frozen veg <span class="qty-tag">½ cup</span>. Stir to mix everything.</div></li>
+      <li><div class="step-num">4</div><div>Add water <span class="qty-tag">2 cups</span>. Stir once. Bring to boil. Cover tightly, reduce to lowest heat.</div></li>
+      <li><div class="step-num">5</div><div>Cook covered for 18–20 min. Do NOT lift lid. After 20 min, check — rice should be fluffy, water absorbed, chicken cooked through.</div></li>
+      <li><div class="step-num">6</div><div>Turn off heat. Rest 3 min. Squeeze ½ lemon on top. Serve with a small bowl of plain dal if needed.</div></li>
+    </ul>
+    <div style="margin-top:0.6rem;font-size:0.78rem;color:var(--muted);">✅ This one-pot replaces daily khichdi — it's tastier, more satisfying, and has complete protein + carbs + veg in one dish. No separate washing of multiple pots.</div>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🍲 One-Pot Dal Veg Rice (No Onion, Thursday) <span class="method-badge">FRYING PAN</span> <span class="veg-badge">VEG</span></div>
+    <div class="recipe-meta"><span>⏱ 25 min</span><span>🍽️ 3 people</span><span>✅ Pure Veg · No Onion</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Heat ghee <span class="qty-tag">1 tbsp</span>. Add cumin <span class="qty-tag">½ tsp</span> + hing <span class="qty-tag">tiny pinch</span>. Add ginger paste <span class="qty-tag">1 tsp</span> — cook 30 sec.</div></li>
+      <li><div class="step-num">2</div><div>Add tomato <span class="qty-tag">1 chopped</span> + turmeric <span class="qty-tag">¼ tsp</span>. Cook 2 min until tomato softens.</div></li>
+      <li><div class="step-num">3</div><div>Add rinsed moong dal <span class="qty-tag">½ cup</span> + rinsed rice <span class="qty-tag">1 cup</span> + frozen veg <span class="qty-tag">½ cup</span>. Stir.</div></li>
+      <li><div class="step-num">4</div><div>Add water <span class="qty-tag">3 cups</span> + salt <span class="qty-tag">¾ tsp</span>. Cover tightly. Low heat for 22 min.</div></li>
+      <li><div class="step-num">5</div><div>Fluff gently. Drizzle a little ghee <span class="qty-tag">½ tsp extra</span> before serving.</div></li>
+    </ul>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🍳 Oats Porridge (Water-Based) <span class="method-badge">FRYING PAN</span> <span class="veg-badge">VEG</span></div>
+    <div class="recipe-meta"><span>⏱ 8 min</span><span>🍽️ 1 person (scale up)</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Add rolled oats <span class="qty-tag">½ cup</span> + water <span class="qty-tag">1 cup</span> to pan. Medium heat.</div></li>
+      <li><div class="step-num">2</div><div>Stir continuously 4–5 min until thick. Don't leave unattended — sticks.</div></li>
+      <li><div class="step-num">3</div><div>Mash in ½ ripe banana. Add honey <span class="qty-tag">1 tsp</span> + cinnamon <span class="qty-tag">pinch</span>.</div></li>
+      <li><div class="step-num">4</div><div>Top with pumpkin seeds <span class="qty-tag">1 tbsp</span>. Eat warm. Do not refrigerate.</div></li>
+    </ul>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🐟 Steamed Fish <span class="method-badge">STEAMER</span></div>
+    <div class="recipe-meta"><span>⏱ 15 min</span><span>🍽️ 3 people</span><span>💡 Best for fatty liver</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Pat fish fillets dry. Rub turmeric <span class="qty-tag">½ tsp</span> + pepper <span class="qty-tag">¼ tsp</span> + salt <span class="qty-tag">½ tsp</span> + lemon <span class="qty-tag">½ squeeze</span> all over 3 pieces.</div></li>
+      <li><div class="step-num">2</div><div>Rest 5 min. Place in steamer basket.</div></li>
+      <li><div class="step-num">3</div><div>Steam 12–15 min until fish flakes with fork.</div></li>
+      <li><div class="step-num">4</div><div>Drizzle olive oil <span class="qty-tag">½ tsp</span> + fresh lemon on top. Serve with rice and dal.</div></li>
+    </ul>
+  </div>
+
+  <div class="recipe-card">
+    <div class="recipe-title">🥚 Egg Curry (Dinner only) <span class="method-badge">FRYING PAN</span></div>
+    <div class="recipe-meta"><span>⏱ 20 min</span><span>🍽️ 3 people</span><span>⚠️ Not for Thursday</span></div>
+    <ul class="recipe-steps">
+      <li><div class="step-num">1</div><div>Boil 4–5 eggs in steamer or pan for 10 min. Cool, peel, make 4 slits on each egg with knife.</div></li>
+      <li><div class="step-num">2</div><div>Heat oil <span class="qty-tag">1.5 tbsp</span>. Add cumin <span class="qty-tag">½ tsp</span>. Add ginger-garlic paste <span class="qty-tag">1 tsp</span> + tomato <span class="qty-tag">2 chopped</span>. Cook 5 min.</div></li>
+      <li><div class="step-num">3</div><div>Add turmeric <span class="qty-tag">¼ tsp</span> + coriander powder <span class="qty-tag">1 tsp</span> + salt <span class="qty-tag">½ tsp</span>. Add ¼ cup water. Cook 3 min.</div></li>
+      <li><div class="step-num">4</div><div>Gently add eggs — let them simmer in gravy 5 min. Don't stir hard.</div></li>
+      <li><div class="step-num">5</div><div>Garnish coriander leaves. Serve with rice <span class="qty-tag">½ cup dry cooked</span> per person.</div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== SUPPLEMENTS ===== -->
+<section id="supplements">
+  <div class="section-heading">Supplement Schedule</div>
+  <div class="section-sub">Evaluated + daily timeline · No Reglan/metoclopramide ever · Gradual tranquilizer taper only</div>
+
+  <div class="warn-box">⚠️ <strong>Reminder:</strong> Gradual tranquilizer taper only under your doctor's guidance. These supplements support your nervous system through the transition — they do not replace medication.</div>
+
+  <div class="two-col">
+    <div>
+      <div class="card-title" style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--deep-green);margin-bottom:0.8rem;">💊 Your Supplements (32M)</div>
+      <table class="supp-table">
+        <thead><tr><th>Supplement</th><th>Decision</th><th>Dose & Timing</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="supp-name">Omega-3 Capsules</div></td>
+            <td><span class="badge badge-keep">✅ KEEP</span></td>
+            <td>1 cap (1000mg) with lunch. Critical for brain, liver, tremor.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Melatonin + Ashwagandha Gummies</div></td>
+            <td><span class="badge badge-caution">⚠️ MODIFY</span></td>
+            <td>Switch to Himalaya Ashwagandha tablet (standardized KSM-66) + plain melatonin 0.5mg at night. Gummies have excess sugar — bad for fatty liver.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Apple Cider Vinegar Tablets</div></td>
+            <td><span class="badge badge-caution">⚠️ PAUSE</span></td>
+            <td>Pause for 2 weeks. ACV can irritate gut lining and worsen loose stools in IBS. If gut improves after pausing, it was a trigger.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Shilajit</div></td>
+            <td><span class="badge badge-keep">✅ KEEP</span></td>
+            <td>250mg with warm water after breakfast. Energy, liver, immunity, cognition.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Fast&Up Vitamin C</div></td>
+            <td><span class="badge badge-keep">✅ KEEP</span></td>
+            <td>1 tab in water, mid-morning. Immunity + lung + liver antioxidant.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Fast&Up Magnesium</div></td>
+            <td><span class="badge badge-keep">✅ KEEP</span></td>
+            <td><strong>Priority for tremor.</strong> 1 tab before dinner. Do not skip.</td>
+          </tr>
+          <tr>
+            <td><div class="supp-name">Fast&Up Lungs Detox</div></td>
+            <td><span class="badge badge-keep">✅ KEEP</span></td>
+            <td>1 tab in water, morning. 4–5x/week on days of/after smoking.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="card-title" style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--deep-green);margin-bottom:0.8rem;">👴👵 Parents' Supplements</div>
+      <table class="supp-table">
+        <thead><tr><th>Supplement</th><th>Decision</th><th>Timing</th></tr></thead>
+        <tbody>
+          <tr><td><div class="supp-name">Omega-3</div></td><td><span class="badge badge-keep">✅ KEEP</span></td><td>1 cap with lunch. Heart + joints + brain.</td></tr>
+          <tr><td><div class="supp-name">Vitamin D3 + K2</div></td><td><span class="badge badge-add">➕ ADD</span></td><td>1000–2000 IU D3 with breakfast. Critical for bones at 65+.</td></tr>
+          <tr><td><div class="supp-name">Calcium Citrate</div></td><td><span class="badge badge-add">➕ ADD</span></td><td>500mg with dinner. Citrate form is gut-friendly.</td></tr>
+          <tr><td><div class="supp-name">Vitamin B12</div></td><td><span class="badge badge-add">➕ ADD</span></td><td>500mcg sublingual, morning. Very common deficiency in seniors.</td></tr>
+          <tr><td><div class="supp-name">Magnesium</div></td><td><span class="badge badge-add">➕ ADD</span></td><td>At night. Sleep, muscle, heart rhythm.</td></tr>
+          <tr><td><div class="supp-name">Triphala (Himalaya)</div></td><td><span class="badge badge-ayur">🌿 AYUR</span></td><td>1 tablet at bedtime — ideal for senior digestion. Well-tolerated.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem;">
+    <div class="card-title">⏰ Your Daily Supplement Timeline (32M)</div>
+    <table class="supp-table">
+      <thead><tr><th>Time</th><th>What</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><td>6:00 AM</td><td>Warm water + flaxseeds + turmeric</td><td>Food-based. Empty stomach.</td></tr>
+        <tr><td>After Breakfast (~8:30 AM)</td><td>Shilajit 250mg</td><td>Dissolve in warm water or swallow with water.</td></tr>
+        <tr><td>Mid-Morning (~10:30 AM)</td><td>Fast&Up Vitamin C + Lungs Detox (4–5x/week)</td><td>Each in separate glass of 200ml water.</td></tr>
+        <tr><td>With Lunch (1 PM)</td><td>Omega-3 capsule</td><td>Swallow with meal. Avoids fishy aftertaste.</td></tr>
+        <tr><td>Afternoon (2–3 PM)</td><td>Brahmi tablet (Himalaya)</td><td>With a glass of water.</td></tr>
+        <tr><td>Before Dinner (7 PM)</td><td>Fast&Up Magnesium</td><td>In 200ml water, 30 min before eating.</td></tr>
+        <tr><td>30 min before bed</td><td>Ashwagandha (KSM-66) + Melatonin 0.5mg</td><td>Separate tablets preferred over gummy.</td></tr>
+        <tr><td>Bedtime</td><td>Triphala ¼ tsp (start low) — see Ayurveda section</td><td>With warm water. Or skip and use Kutaj if worsening.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== AYURVEDA ===== -->
+<section id="ayurveda">
+  <div class="section-heading">Ayurvedic Plan</div>
+  <div class="section-sub">All herbs evaluated + tranquilizer transition protocol · Evidence-based recommendations</div>
+
+  <div class="warn-box">🏥 Gradual tranquilizer taper only with doctor's awareness. These herbs support your nervous system adaptation — not a replacement. Never skip a dose without medical guidance.</div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">🧠 Brahmi — #1 Priority for You</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Memory & Focus</span><span class="ayur-tag">Tremor Support</span><span class="ayur-tag">GABA Pathway</span>
+      <span class="ayur-tag timing">⏰ After lunch, 2–3 PM</span>
+      <span class="ayur-tag dose">📏 1 Himalaya Brahmi tablet = 300mg</span>
+    </div>
+    <div class="ayur-body">Best-studied herb for memory, cognitive function, and anxiety reduction. Bacosides repair neuron pathways. Supports GABA receptors — same system as your tranquilizer — making it your #1 transition support herb. Takes 4–6 weeks for full effect. Take consistently, not occasionally.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">💪 Ashwagandha — Sleep, Stress & Tremor</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Tremor/Nerve Calming</span><span class="ayur-tag">Immunity</span><span class="ayur-tag">Deep Sleep</span>
+      <span class="ayur-tag timing">⏰ 30 min before bed</span>
+      <span class="ayur-tag dose">📏 1 tablet KSM-66 extract (Himalaya 300–600mg)</span>
+    </div>
+    <div class="ayur-body">Multiple clinical trials confirm: reduces cortisol, improves sleep quality, neuroprotective. Critical for tranquilizer transition — calms nervous system without dependency. Switch from gummy to KSM-66 standardized tablet for real therapeutic effect. Avoid if autoimmune condition suspected.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">🌿 Triphala — Gut, Liver & Immunity</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Gut Microbiome</span><span class="ayur-tag">Liver Detox</span><span class="ayur-tag">Immunity</span>
+      <span class="ayur-tag timing">⏰ Morning (for your IBS) — NOT night</span>
+      <span class="ayur-tag dose">📏 Start ¼ tsp powder or ¼ tablet · Build slowly to ½ tsp over 2–3 weeks</span>
+      <span class="ayur-tag caution">⚠️ IBS-D caution: start very low</span>
+    </div>
+    <div class="ayur-body"><strong>Scientific reality:</strong> At therapeutic doses it's laxative (Haritaki component). But at low doses (¼ tsp), it acts as a prebiotic and actually firms stool for most IBS-D patients. It is evidence-supported for liver enzyme reduction in NAFLD. Strategy: take ¼ tsp in morning with warm water for 5 days. If stools worsen → stop immediately and switch to <strong>Kutajghan Vati (Himalaya)</strong> which is specifically anti-diarrheal and designed for IBS with loose stools. If stools remain same or improve → gradually increase to ½ tsp.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">💛 Turmeric / Curcumin — Liver & Immunity</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Fatty Liver</span><span class="ayur-tag">Anti-Inflammatory</span><span class="ayur-tag">Immunity</span>
+      <span class="ayur-tag timing">⏰ With fatty meal (lunch)</span>
+      <span class="ayur-tag dose">📏 500mg with piperine (black pepper extract)</span>
+    </div>
+    <div class="ayur-body">Curcumin reduces liver enzymes and liver fat in multiple NAFLD studies. Bioavailability problem: plain turmeric absorbs poorly — ensure your capsule has BioPerine/piperine OR take with ghee/olive oil in your meal. You're already cooking with turmeric — that provides baseline benefit. Supplement adds therapeutic dose on top.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">🌱 Neem — Immunity Cycler</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Immunity</span><span class="ayur-tag">Antimicrobial</span>
+      <span class="ayur-tag timing">⏰ Morning, empty stomach</span>
+      <span class="ayur-tag dose">📏 1–2 Himalaya Neem tablets</span>
+      <span class="ayur-tag caution">⚠️ Cycle: 3 weeks on, 1 week off</span>
+    </div>
+    <div class="ayur-body">Strong blood-purifying, antiviral, and antimicrobial properties. Excellent for frequent colds and low immunity. Do NOT take daily indefinitely — cycle to avoid liver overload. Skip on days when other strong supplements are high.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">🔵 Gokshura — Optional / Lower Priority</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Vitality</span><span class="ayur-tag">Kidney Tonic</span>
+      <span class="ayur-tag timing">⏰ After lunch</span>
+      <span class="ayur-tag dose">📏 1 Himalaya Gokshura tablet</span>
+    </div>
+    <div class="ayur-body">Not directly relevant to your urgent conditions. Add only after Month 2–3 when core regimen (Brahmi, Ashwagandha, Turmeric, Triphala) is stable. It's a general vitality + testosterone support herb.</div>
+  </div>
+
+  <div class="ayur-card">
+    <div class="ayur-name">🍯 Zandu Pancharishta — Digestive Tonic</div>
+    <div class="ayur-meta">
+      <span class="ayur-tag">Digestion</span><span class="ayur-tag">Gas & Bloating</span>
+      <span class="ayur-tag timing">⏰ After lunch + after dinner</span>
+      <span class="ayur-tag dose">📏 15ml (1 tbsp) diluted in equal water after meals</span>
+    </div>
+    <div class="ayur-body">Classical digestive tonic — safe for you and your parents. Helps post-meal digestion, gas, and appetite. Contains natural fermented base (~5–7% natural alcohol — negligible). Good for parents' digestion too. Measure with a tablespoon.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Tranquilizer Transition Protocol</div>
+    <table class="supp-table">
+      <thead><tr><th>Phase</th><th>Duration</th><th>Plan</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Phase 1: Foundation</strong></td><td>Weeks 1–4</td><td>Start Ashwagandha + Magnesium + Brahmi. No tranquilizer change yet. Build nervous system reserves. Log daily: tremor frequency, sleep quality, anxiety 1–10.</td></tr>
+        <tr><td><strong>Phase 2: Stabilize</strong></td><td>Weeks 5–8</td><td>Continue all herbs. With doctor's guidance only — consider smallest possible tranquilizer reduction. Add Anulom Vilom pranayama 5 min/day (powerful for tremor + anxiety).</td></tr>
+        <tr><td><strong>Phase 3: Gradual Taper</strong></td><td>Month 3+</td><td>Only if Phase 2 stable. Very slow taper under supervision. Continue Brahmi + Ashwagandha throughout. Stress management is critical — tremor and IBS both worsen under stress.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== WEEKLY GROCERY ===== -->
+<section id="grocery">
+  <div class="section-heading">Weekly Grocery Reference</div>
+  <div class="section-sub">3 people · Kolkata prices · For weekly fresh shopping at local market</div>
+
+  <div class="grocery-grid">
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🍗 Proteins (Weekly)</div>
+      <div class="grocery-item"><span>Chicken (500–700g)</span><span class="grocery-price">₹130–180</span></div>
+      <div class="grocery-item"><span>Fish Rohu/Bangda (300g)</span><span class="grocery-price">₹80–120</span></div>
+      <div class="grocery-item"><span>Eggs (12 pcs)</span><span class="grocery-price">₹75–90</span></div>
+      <div class="grocery-item"><span>Tofu / Paneer (250g, Thu)</span><span class="grocery-price">₹60–90</span></div>
+    </div>
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🌾 Grains & Pulses (Biweekly)</div>
+      <div class="grocery-item"><span>Rice (2 kg)</span><span class="grocery-price">₹80–120</span></div>
+      <div class="grocery-item"><span>Yellow Moong Dal (500g)</span><span class="grocery-price">₹70–90</span></div>
+      <div class="grocery-item"><span>Masoor Dal (500g)</span><span class="grocery-price">₹55–70</span></div>
+      <div class="grocery-item"><span>Sooji / Semolina (500g)</span><span class="grocery-price">₹30–40</span></div>
+      <div class="grocery-item"><span>Poha / Flattened Rice (500g)</span><span class="grocery-price">₹30–40</span></div>
+      <div class="grocery-item"><span>Rolled Oats (500g)</span><span class="grocery-price">₹80–100</span></div>
+    </div>
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🥦 Vegetables (Weekly fresh)</div>
+      <div class="grocery-item"><span>Tomatoes (1 kg)</span><span class="grocery-price">₹30–60</span></div>
+      <div class="grocery-item"><span>Sweet Potato (500g)</span><span class="grocery-price">₹30–50</span></div>
+      <div class="grocery-item"><span>Spinach / Palak</span><span class="grocery-price">₹20–30</span></div>
+      <div class="grocery-item"><span>Frozen Mixed Veg (500g)</span><span class="grocery-price">₹70–90</span></div>
+      <div class="grocery-item"><span>Green Chilli + Curry Leaves</span><span class="grocery-price">₹10–15</span></div>
+      <div class="grocery-item"><span>Coriander leaves bunch</span><span class="grocery-price">₹10</span></div>
+    </div>
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🍌 Fruits (Weekly)</div>
+      <div class="grocery-item"><span>Bananas (8–10 pcs)</span><span class="grocery-price">₹40–50</span></div>
+      <div class="grocery-item"><span>Papaya / Watermelon (heat)</span><span class="grocery-price">₹40–60</span></div>
+      <div class="grocery-item"><span>Coconut Water (4–5)</span><span class="grocery-price">₹60–100</span></div>
+    </div>
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🧂 Pantry (Monthly)</div>
+      <div class="grocery-item"><span>Ghee (500ml)</span><span class="grocery-price">₹280–350</span></div>
+      <div class="grocery-item"><span>Rice Bran / Olive Oil (500ml)</span><span class="grocery-price">₹120–320</span></div>
+      <div class="grocery-item"><span>Ginger-Garlic Paste (jar)</span><span class="grocery-price">₹50–70</span></div>
+      <div class="grocery-item"><span>Turmeric, Cumin, Coriander powder</span><span class="grocery-price">₹60–90</span></div>
+      <div class="grocery-item"><span>Mustard seeds, Curry leaves (dried)</span><span class="grocery-price">₹20–30</span></div>
+      <div class="grocery-item"><span>Honey (250g)</span><span class="grocery-price">₹80–120</span></div>
+      <div class="grocery-item"><span>Roasted Peanuts (250g)</span><span class="grocery-price">₹30–40</span></div>
+    </div>
+    <div class="grocery-cat">
+      <div class="grocery-cat-title">🌱 Seeds (Monthly bulk)</div>
+      <div class="grocery-item"><span>Flaxseeds (200g)</span><span class="grocery-price">₹40–55</span></div>
+      <div class="grocery-item"><span>Pumpkin Seeds (150g)</span><span class="grocery-price">₹80–110</span></div>
+      <div class="grocery-item"><span>Sunflower Seeds (150g)</span><span class="grocery-price">₹40–55</span></div>
+      <div class="grocery-item"><span>Sesame / Til (100g)</span><span class="grocery-price">₹20–30</span></div>
+      <div class="grocery-item"><span>Makhana / Fox Nuts (200g)</span><span class="grocery-price">₹120–150</span></div>
+      <div class="grocery-item"><span>Roasted Chana (250g)</span><span class="grocery-price">₹30–45</span></div>
+    </div>
+  </div>
+  <div class="budget-total">
+    <div><div class="label">Estimated Weekly Grocery (3 people · Kolkata)</div><div style="font-size:0.75rem;opacity:0.6;margin-top:0.15rem;">Excl. supplements · Monthly pantry items amortized</div></div>
+    <div class="amount">₹1,800–2,400</div>
+  </div>
+</section>
+
+<!-- ===== BLINKIT ===== -->
+<section id="blinkit">
+  <div class="section-heading">Blinkit Shopping List</div>
+  <div class="section-sub">Pincode 700070 · Biweekly order · Groceries + Supplements + Teas · Search-ready item names</div>
+
+  <div class="blinkit-header">
+    <div class="blinkit-logo">🟡</div>
+    <div>
+      <div class="blinkit-title">Blinkit Master List — Every 2 Weeks</div>
+      <div class="blinkit-sub">Pincode: 700070 · Items named as they appear on Blinkit search · Order fortnightly for best value</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    💡 <strong>How to use:</strong> Open Blinkit → search each item name exactly as written below. Biweekly order keeps you stocked for 14 days. Fresh items (chicken, fish, tomatoes, coconut water) buy weekly from local market — Blinkit prices are higher for perishables.
+  </div>
+
+  <div class="blinkit-grid">
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🌾 Grains & Breakfast</div>
+      <div class="blinkit-item"><span>Fortune Sooji Bombay Rava</span><span class="blinkit-qty">1 kg × 1</span></div>
+      <div class="blinkit-item"><span>Saffola Oats</span><span class="blinkit-qty">750g × 1</span></div>
+      <div class="blinkit-item"><span>Poha / Flattened Rice (Thin)</span><span class="blinkit-qty">500g × 1</span></div>
+      <div class="blinkit-item"><span>India Gate Basmati Rice</span><span class="blinkit-qty">5 kg × 1</span></div>
+      <div class="blinkit-item"><span>Roasted Peanuts Salted</span><span class="blinkit-qty">200g × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🫘 Dals & Pulses</div>
+      <div class="blinkit-item"><span>Tata Sampann Yellow Moong Dal</span><span class="blinkit-qty">500g × 2</span></div>
+      <div class="blinkit-item"><span>Tata Sampann Masoor Dal</span><span class="blinkit-qty">500g × 1</span></div>
+      <div class="blinkit-item"><span>Roasted Chana Unsalted</span><span class="blinkit-qty">250g × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🧂 Pantry & Oils</div>
+      <div class="blinkit-item"><span>Amul Ghee (for parents + cooking)</span><span class="blinkit-qty">500ml × 1</span></div>
+      <div class="blinkit-item"><span>Figaro Olive Oil (Extra Virgin)</span><span class="blinkit-qty">500ml × 1</span></div>
+      <div class="blinkit-item"><span>Ginger Garlic Paste (Swad / MTR)</span><span class="blinkit-qty">200g × 1</span></div>
+      <div class="blinkit-item"><span>MDH Turmeric Powder</span><span class="blinkit-qty">100g × 1</span></div>
+      <div class="blinkit-item"><span>Everest Coriander Powder</span><span class="blinkit-qty">100g × 1</span></div>
+      <div class="blinkit-item"><span>Cumin Seeds / Jeera</span><span class="blinkit-qty">100g × 1</span></div>
+      <div class="blinkit-item"><span>Mustard Seeds Rai</span><span class="blinkit-qty">100g × 1</span></div>
+      <div class="blinkit-item"><span>Hing / Asafoetida</span><span class="blinkit-qty">25g × 1</span></div>
+      <div class="blinkit-item"><span>Black Pepper Powder</span><span class="blinkit-qty">50g × 1</span></div>
+      <div class="blinkit-item"><span>Rock Salt Sendha Namak</span><span class="blinkit-qty">500g × 1</span></div>
+      <div class="blinkit-item"><span>Dabur Honey</span><span class="blinkit-qty">250g × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🌱 Seeds & Superfoods</div>
+      <div class="blinkit-item"><span>Flax Seeds / Alsi Seeds</span><span class="blinkit-qty">200g × 1</span></div>
+      <div class="blinkit-item"><span>Pumpkin Seeds Raw</span><span class="blinkit-qty">150g × 1</span></div>
+      <div class="blinkit-item"><span>Sunflower Seeds Raw Unsalted</span><span class="blinkit-qty">150g × 1</span></div>
+      <div class="blinkit-item"><span>Sesame Seeds White Til</span><span class="blinkit-qty">100g × 1</span></div>
+      <div class="blinkit-item"><span>Makhana / Fox Nuts</span><span class="blinkit-qty">200g × 1</span></div>
+      <div class="blinkit-item"><span>Moringa Powder (Organic)</span><span class="blinkit-qty">100g × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🍵 Teas & Beverages</div>
+      <div class="blinkit-item"><span>Tulsi Green Tea Organic India</span><span class="blinkit-qty">25 bags × 1</span></div>
+      <div class="blinkit-item"><span>Ginger Tulsi Herbal Tea (Tetley)</span><span class="blinkit-qty">25 bags × 1</span></div>
+      <div class="blinkit-item"><span>Green Tea Bags Lipton</span><span class="blinkit-qty">25 bags × 1</span></div>
+      <div class="blinkit-item"><span>Real Coconut Water Tetrapack</span><span class="blinkit-qty">1L × 2</span></div>
+      <div class="blinkit-item"><span>ORS Glucose Electrolyte Sachet</span><span class="blinkit-qty">10 sachets</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🥶 Frozen & Pantry Veg</div>
+      <div class="blinkit-item"><span>McCain Mixed Vegetables Frozen</span><span class="blinkit-qty">500g × 2</span></div>
+      <div class="blinkit-item"><span>Sweet Potato (if available)</span><span class="blinkit-qty">500g × 1</span></div>
+      <div class="blinkit-item"><span>Spinach / Palak</span><span class="blinkit-qty">250g × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">💊 Fast&Up Supplements (You)</div>
+      <div class="blinkit-item"><span>Fast&Up Charge Vitamin C Effervescent</span><span class="blinkit-qty">20 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Fast&Up Magnesium Effervescent</span><span class="blinkit-qty">20 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Fast&Up Activate Lungs Detox</span><span class="blinkit-qty">20 tabs × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">🌿 Himalaya / Zandu (Ayurvedic)</div>
+      <div class="blinkit-item"><span>Himalaya Brahmi Tablets</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Himalaya Ashwagandha KSM-66 Tablet</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Himalaya Triphala Tablets</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Himalaya Neem Tablets</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Himalaya Liv 52 DS (Liver)</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Zandu Pancharishta</span><span class="blinkit-qty">450ml × 1</span></div>
+      <div class="blinkit-item"><span>Dabur Shilajit Capsules (Purified)</span><span class="blinkit-qty">30 caps × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">💊 Omega-3 & General (You + Parents)</div>
+      <div class="blinkit-item"><span>Himalaya Omega 3 Fish Oil 1000mg</span><span class="blinkit-qty">60 caps × 1</span></div>
+      <div class="blinkit-item"><span>MuscleBlaze Fish Oil Omega 3</span><span class="blinkit-qty">60 caps × 1</span></div>
+      <div class="blinkit-item"><span>Melatonin 0.5mg (GNC or HealthVit)</span><span class="blinkit-qty">60 tabs × 1</span></div>
+    </div>
+
+    <div class="blinkit-cat">
+      <div class="blinkit-cat-header">👴👵 Parents Supplements</div>
+      <div class="blinkit-item"><span>Himalaya V-Tabs D3 + K2</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Calcium Citrate 500mg (HealthVit)</span><span class="blinkit-qty">60 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Vitamin B12 Sublingual 500mcg</span><span class="blinkit-qty">30 tabs × 1</span></div>
+      <div class="blinkit-item"><span>Fast&Up Magnesium Effervescent</span><span class="blinkit-qty">20 tabs × 1</span></div>
+    </div>
+  </div>
+
+  <div class="blinkit-total">
+    <div>
+      <div class="label">Estimated Biweekly Blinkit Order Total</div>
+      <div style="font-size:0.74rem;opacity:0.6;margin-top:0.1rem;">Supplements last 1–2 months · Grains last 2–4 weeks · Excludes fresh items from local market</div>
+      <div class="bl-amt">₹3,500–5,500</div>
+      <div style="font-size:0.73rem;opacity:0.7;margin-top:0.3rem;">Every 2 weeks. First order higher (stocks up supplements). Repeat orders ~₹1,800–2,500 for just groceries.</div>
+    </div>
+    <div>
+      <div style="font-size:0.82rem;color:rgba(255,255,255,0.75);margin-bottom:0.5rem;">Open Blinkit → search each item name above</div>
+      <button class="blinkit-link" onclick="window.open('https://blinkit.com','_blank')">Open Blinkit 🟡</button>
+      <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);margin-top:0.4rem;">Pincode 700070 · Kolkata</div>
+    </div>
+  </div>
+
+  <div class="warn-box" style="margin-top:1rem;">
+    ⚠️ <strong>Note:</strong> Blinkit availability varies by pincode. If an item is unavailable, search for the generic name (e.g., "brahmi tablet" instead of brand name). Supplements can also be found on PharmEasy, Netmeds, or 1mg for delivery. Fresh chicken and fish — buy from local Kolkata market weekly for freshness and cost savings.
+  </div>
+</section>
+
+<!-- ===== AVOID ===== -->
+<section id="avoid">
+  <div class="section-heading">Foods to Strictly Avoid</div>
+  <div class="section-sub">Based on your conditions: Fatty Liver · IBS-D · Essential Tremor · Low Immunity · Lungs</div>
+
+  <div class="card">
+    <div class="card-title">🚫 Red List — Strict Avoidance</div>
+    <div class="avoid-grid">
+      <div class="avoid-item"><div class="avoid-food">Alcohol</div><div class="avoid-reason">Directly worsens fatty liver. Even occasional drinking is harmful. Zero tolerance with NAFLD.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Deep Fried Food</div><div class="avoid-reason">Trans fats → liver inflammation + IBS flare. Air-fry instead.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Refined Sugar & Cold Drinks</div><div class="avoid-reason">Fructose is primary driver of liver fat. All packaged juices, sodas, sweets count.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Maida / White Flour</div><div class="avoid-reason">Rapidly converts to sugar → liver fat. Bread, noodles, pasta made from maida.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Excess Chilli / Spicy Food</div><div class="avoid-reason">Capsaicin irritates gut lining. Major IBS-D trigger. Replace with black pepper.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Dairy (for you + mother)</div><div class="avoid-reason">Lactose intolerance. Use ghee (lactose-free) for cooking. Tofu over paneer.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Processed / Packaged Snacks</div><div class="avoid-reason">Chips, instant noodles, namkeen — high sodium, preservatives, liver stress.</div></div>
+      <div class="avoid-item"><div class="avoid-food">Smoking</div><div class="avoid-reason">Worsens lung cilia damage, liver oxidative stress, immunity. Each cigarette undoes the Lungs Detox supplement.</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem;">
+    <div class="card-title">⚠️ Yellow List — Limit / Handle Carefully</div>
+    <div class="avoid-grid">
+      <div class="avoid-item yellow"><div class="avoid-food yellow">Excess Caffeine</div><div class="avoid-reason">1 cup green/herbal tea fine. >2 cups regular tea/coffee: worsens tremor and gut irritability.</div></div>
+      <div class="avoid-item yellow"><div class="avoid-food yellow">Raw Vegetables</div><div class="avoid-reason">Hard to digest for IBS. Always steam or lightly cook. Small amount cucumber/carrot okay.</div></div>
+      <div class="avoid-item yellow"><div class="avoid-food yellow">Heavy Dals (Rajma, Chhole, Urad)</div><div class="avoid-reason">High gas-forming compounds. Moong dal is safe. Others max once/week.</div></div>
+      <div class="avoid-item yellow"><div class="avoid-food yellow">Cold Food & Drinks</div><div class="avoid-reason">Cold water can trigger gut spasms in IBS. Prefer room temperature or warm.</div></div>
+      <div class="avoid-item yellow"><div class="avoid-food yellow">Eating Out</div><div class="avoid-reason">Unknown oils, hidden dairy, spices — consistent IBS trigger you noted yourself.</div></div>
+      <div class="avoid-item yellow"><div class="avoid-food yellow">ACV Tablets (currently)</div><div class="avoid-reason">On pause for 2 weeks per supplement review. May be worsening loose stools.</div></div>
+    </div>
+  </div>
+
+  <div class="heat-box" style="margin-top:1rem;">
+    ☀️ <strong>Kolkata Summer Special Cautions:</strong> Avoid heavy meals between 12–3 PM (peak heat). Don't eat reheated food left at room temperature for more than 4 hours (food safety in heat and humidity). Drink at least 8–10 glasses of water daily — dehydration worsens IBS symptoms significantly.
+  </div>
+</section>
+
+<!-- ===== SEEDS ===== -->
+<section id="seeds">
+  <div class="section-heading">Seeds & Superfoods</div>
+  <div class="section-sub">Daily additions with home-measured doses · How and when to include in your routine</div>
+
+  <div class="seeds-grid">
+    <div class="seed-card">
+      <div class="seed-emoji">🟤</div>
+      <div class="seed-name">Flaxseeds (Alsi)</div>
+      <div class="seed-dose">1 tsp soaked overnight · Daily</div>
+      <div class="seed-benefit">Omega-3 (ALA), gut lining repair, IBS relief. Soak in ¼ cup water overnight → eat with warm water at 6 AM. Most important seed for you.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">🟢</div>
+      <div class="seed-name">Pumpkin Seeds</div>
+      <div class="seed-dose">1 tbsp · On oats or as snack</div>
+      <div class="seed-benefit">Zinc (immunity), Magnesium (tremor), Tryptophan (sleep). Top your oats or eat with makhana in evening.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">🌻</div>
+      <div class="seed-name">Sunflower Seeds</div>
+      <div class="seed-dose">1 tbsp · Afternoon</div>
+      <div class="seed-benefit">Vitamin E — lung antioxidant, liver protector. Excellent for smoke-exposed lungs. Mix into oats or eat plain.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">⬜</div>
+      <div class="seed-name">Sesame / Til</div>
+      <div class="seed-dose">1 tsp for you · 2 tsp parents</div>
+      <div class="seed-benefit">Highest plant calcium — critical for parents' bones. Sprinkle on rice or poha. Sesamin is liver-protective.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">🟡</div>
+      <div class="seed-name">Makhana / Fox Nuts</div>
+      <div class="seed-dose">1 cup air-fried · 4–5x/week</div>
+      <div class="seed-benefit">Low calorie, high protein, anti-inflammatory. Excellent for fatty liver. Air-fry at 180°C for 6 min with pinch salt + pepper.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">🌿</div>
+      <div class="seed-name">Moringa Powder</div>
+      <div class="seed-dose">½ tsp in dal or warm water</div>
+      <div class="seed-benefit">More Vit C than oranges, more calcium than milk. Complete amino acids. Immunity + energy + cognitive focus. Add to dal last 2 min of cooking.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">💛</div>
+      <div class="seed-name">Turmeric</div>
+      <div class="seed-dose">¼–½ tsp in every dish</div>
+      <div class="seed-benefit">Curcumin = liver detox, anti-inflammatory, immunity, brain protection. Already doing this — keep it in every khichdi, upma, poha, egg, and rice dish.</div>
+    </div>
+    <div class="seed-card">
+      <div class="seed-emoji">🫚</div>
+      <div class="seed-name">Chia Seeds (Optional)</div>
+      <div class="seed-dose">1 tsp soaked in water · Morning</div>
+      <div class="seed-benefit">Soluble fiber forms protective gel in gut — soothing for IBS-D. Soak in 3 tbsp water for 10 min. Bland. Add to oats or drink separately.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem;">
+    <div class="card-title">🌅 Morning Ritual Stack (6:00–8:30 AM)</div>
+    <table class="supp-table">
+      <thead><tr><th>Time</th><th>What</th><th>Measure</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>6:00 AM</td><td>Warm water + soaked flaxseeds + turmeric</td><td>1 glass water · 1 tsp seeds · ¼ tsp turmeric</td><td>Gut motility, liver, Omega-3 start</td></tr>
+        <tr><td>With Breakfast</td><td>Pumpkin seeds on oats or side</td><td>1 tbsp</td><td>Zinc, Magnesium for immunity + tremor</td></tr>
+        <tr><td>After Breakfast</td><td>Shilajit</td><td>250mg = 1 capsule or rice-grain size resin</td><td>Energy, liver, cognition</td></tr>
+        <tr><td>10:30 AM</td><td>Vitamin C + Lungs Detox</td><td>1 tablet each in separate glasses</td><td>Immunity, lung detox</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="heat-box">
+    ☀️ <strong>Kolkata Summer Hydration Rule:</strong> Minimum 10 glasses water daily in summer. Coconut water mid-morning is non-negotiable. Add a pinch of rock salt + cumin to your water bottle when it's very hot — natural ORS. Avoid cold fridge water — room temperature is better for IBS.
+  </div>
+</section>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function showDay(id, btn) {
+  document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
